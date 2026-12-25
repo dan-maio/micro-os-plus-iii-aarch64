@@ -12,6 +12,10 @@
 #ifndef CMSIS_PLUS_RTOS_PORT_OS_C_DECLS_H_
 #define CMSIS_PLUS_RTOS_PORT_OS_C_DECLS_H_
 
+// The version of the port contract implemented by this port, checked by the
+// RTOS. The port works only with the RTOS that requires the same version.
+#define OS_INTEGER_RTOS_PORT_CONTRACT_VERSION (2)
+
 #include <stdint.h>
 #include <stdbool.h>
 

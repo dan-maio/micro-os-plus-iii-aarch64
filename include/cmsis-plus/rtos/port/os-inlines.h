@@ -217,6 +217,30 @@ namespace os
       {
         extern "C" volatile bool _in_isr[OS_NCPU];
 
+        // The IRQs of this core, via the DAIF I bit.
+
+        inline void __attribute__ ((always_inline))
+
+        enable (void)
+
+        {
+
+          __asm__ volatile ("msr daifclr, #2" ::: "memory");
+
+        }
+
+
+        inline void __attribute__ ((always_inline))
+
+        disable (void)
+
+        {
+
+          __asm__ volatile ("msr daifset, #2" ::: "memory");
+
+        }
+
+
         inline bool __attribute__ ((always_inline))
         in_handler_mode (void)
         {
