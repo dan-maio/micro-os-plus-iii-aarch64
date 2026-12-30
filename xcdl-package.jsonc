@@ -19,7 +19,7 @@
         "src/rtos/os-core.cpp"
       ],
       "dependencies": [
-        "micro-os-plus.iii-core",
+        "micro-os-plus.iii.rtos",
         "micro-os-plus.port-smp-decls",
         "micro-os-plus.test-support"
       ],

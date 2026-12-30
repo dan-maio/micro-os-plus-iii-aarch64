@@ -61,15 +61,15 @@ _local_sources += [
 # The dependencies are single objects; enclose them in brackets,
 # to append them as elements of the list.
 _local_dependencies += [
-  micro_os_plus_iii_core_dependency,
+  micro_os_plus_iii_rtos_dependency,
   micro_os_plus_port_smp_decls_dependency,
   micro_os_plus_test_support_dependency,
 ]
 
 # The dependencies' C/C++ args are lists; add them without brackets,
 # to concatenate their elements rather than nest the lists.
-_local_compile_c_args += micro_os_plus_iii_core_dependency_compile_c_args
-_local_compile_cpp_args += micro_os_plus_iii_core_dependency_compile_cpp_args
+_local_compile_c_args += micro_os_plus_iii_rtos_dependency_compile_c_args
+_local_compile_cpp_args += micro_os_plus_iii_rtos_dependency_compile_cpp_args
 _local_compile_c_args += micro_os_plus_port_smp_decls_dependency_compile_c_args
 _local_compile_cpp_args += micro_os_plus_port_smp_decls_dependency_compile_cpp_args
 _local_compile_c_args += micro_os_plus_test_support_dependency_compile_c_args

@@ -81,4 +81,7 @@ typedef struct {
 
 #define OS_HAS_INTERRUPTS_STACK
 
+// The port supplies its own reset entry/start-up in startup.S.
+#define OS_HAS_PORT_STARTUP 1
+
 #endif /* CMSIS_PLUS_RTOS_PORT_OS_C_DECLS_H_ */

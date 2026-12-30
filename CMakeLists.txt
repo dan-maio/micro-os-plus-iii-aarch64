@@ -1,5 +1,6 @@
 # -----------------------------------------------------------------------------
-# DO NOT EDIT! Automatically generated from template file: xcdl-package.jsonc
+# DO NOT EDIT! Automatically generated from template file:
+# xcdl-package.jsonc
 #
 # This file is part of the µOS++ project (https://micro-os-plus.github.io/).
 # Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
@@ -40,9 +41,8 @@ if (COMMAND xpack_get_package_name_and_version)
   xpack_get_package_name_and_version (
     "${CMAKE_CURRENT_SOURCE_DIR}/package.json"
   )
-  message (
-    VERBOSE
-    "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
+  message (VERBOSE
+           "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
   )
 endif ()
 
@@ -61,24 +61,31 @@ endif ()
 # read-only; properties must be set on the underlying target, not on the alias
 # itself.
 
+
+
 # https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
 # Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
 # properties up to targets that link against it; PUBLIC does both.
 add_library (micro-os-plus-iii-aarch64-interface INTERFACE EXCLUDE_FROM_ALL)
 
 target_include_directories (
-  micro-os-plus-iii-aarch64-interface INTERFACE "include"
+  micro-os-plus-iii-aarch64-interface 
+  INTERFACE "include"
 )
 
 target_sources (
   micro-os-plus-iii-aarch64-interface
-  INTERFACE "src/context_switch.cpp" "src/exception_handler.cpp"
-            "src/handlers.cpp" "src/smp_secondary.cpp" "src/rtos/os-core.cpp"
+  INTERFACE "src/context_switch.cpp"
+            "src/exception_handler.cpp"
+            "src/handlers.cpp"
+            "src/smp_secondary.cpp"
+            "src/rtos/os-core.cpp"
 )
 
 target_link_libraries (
-  micro-os-plus-iii-aarch64-interface
-  INTERFACE "micro-os-plus::iii-core" "micro-os-plus::port-smp-decls"
+  micro-os-plus-iii-aarch64-interface 
+  INTERFACE "micro-os-plus::iii-rtos"
+            "micro-os-plus::port-smp-decls"
             "micro-os-plus::test-support"
 )
 
@@ -93,13 +100,17 @@ endif ()
 add_library (
   micro-os-plus::iii-aarch64 ALIAS micro-os-plus-iii-aarch64-interface
 )
-message (VERBOSE
-         "> micro-os-plus::iii-aarch64 -> micro-os-plus-iii-aarch64-interface"
+message (
+  VERBOSE
+  "> micro-os-plus::iii-aarch64 -> micro-os-plus-iii-aarch64-interface"
 )
 
-add_library (micro-os-plus::aarch64 ALIAS micro-os-plus-iii-aarch64-interface)
-message (VERBOSE
-         "> micro-os-plus::aarch64 -> micro-os-plus-iii-aarch64-interface"
+add_library (
+  micro-os-plus::aarch64 ALIAS micro-os-plus-iii-aarch64-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::aarch64 -> micro-os-plus-iii-aarch64-interface"
 )
 
 # -----------------------------------------------------------------------------
