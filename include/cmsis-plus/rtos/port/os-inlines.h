@@ -311,7 +311,15 @@ namespace os
         {
           uint64_t daif;
           __asm__ volatile("mrs %0, daif" : "=r"(daif));
-          __asm__ volatile("msr daifclr, #2" ::: "memory");
+          // In a handler, interrupts stay masked: this port's handlers do not
+          // nest. Unmasked, a pending tick or interrupt would run a second
+          // handler inside the first, half-way through a receive, and take
+          // the next message before the first one is delivered (the
+          // validator's TC_MsgFromThreadToISR, TC_MailFromThreadToISR).
+          if (!in_handler_mode ())
+            {
+              __asm__ volatile("msr daifclr, #2" ::: "memory");
+            }
           return daif;
         }
 
