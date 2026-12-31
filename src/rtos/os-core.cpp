@@ -46,17 +46,31 @@ extern os::rtos::thread* os_idle_thread;
 // it is deliberately NOT redefined here with C linkage: reschedule() and the
 // board ISR must share one array.
 extern "C" {
-volatile bool _in_isr[OS_NCPU] = {false, false, false, false};
+volatile bool _in_isr[OS_NCPU] = {};
 
 /* Per-core "alive" flag: set on this core's first 1ms timer tick. */
-volatile uint32_t _port_core_alive[OS_NCPU] = {0, 0, 0, 0};
+volatile uint32_t _port_core_alive[OS_NCPU] = {};
 
 /* SMP deferred publish slots (per CPU). 64-bit on AArch64: they carry a
  * pointer to old_thread->stack_ptr and the outgoing frame SP. The asm restore
  * path (startup.S SMP_PUBLISH) performs the store only after this CPU's SP has
  * left the outgoing thread's stack. */
-volatile uint64_t _smp_pub_addr[OS_NCPU] = {0, 0, 0, 0};
-volatile uint64_t _smp_pub_val[OS_NCPU]  = {0, 0, 0, 0};
+volatile uint64_t _smp_pub_addr[OS_NCPU] = {};
+volatile uint64_t _smp_pub_val[OS_NCPU]  = {};
+}
+
+// The running thread of `cpu`: the SMP scheduler keeps one per CPU, the
+// single-CPU kernel (OS_NCPU 1, no OS_USE_SMP_SCHEDULER) one, and `cpu` is
+// then always 0.
+static inline os::rtos::thread* volatile&
+current_thread_of (unsigned cpu)
+{
+#if defined(OS_USE_SMP_SCHEDULER)
+  return os::rtos::scheduler::current_thread_[cpu];
+#else
+  (void)cpu;
+  return os::rtos::scheduler::current_thread_;
+#endif
 }
 
 static_assert(sizeof(os_thread_t) == sizeof(os::rtos::thread),
@@ -112,7 +126,7 @@ namespace os
           fake_thread.name = "fake_thread";
           rtos::thread* pth = reinterpret_cast<rtos::thread*> (&fake_thread);
           unsigned cpu0 = port_cpu_id();
-          rtos::scheduler::current_thread_[cpu0] = pth;
+          current_thread_of (cpu0) = pth;
 
           for (unsigned c = 0; c < OS_NCPU; ++c)
             {
@@ -121,7 +135,9 @@ namespace os
               resched_pending[c] = false;
             }
 
+#if defined(OS_USE_SMP_SCHEDULER)
           os::rtos::scheduler::os_idle_thread_core[0] = ::os_idle_thread;
+#endif
 
           scheduler::reschedule ();
 
@@ -287,11 +303,11 @@ namespace os
           _smp_klock.depth = 1;
 
 
-          rtos::thread* old_thread = rtos::scheduler::current_thread_[cpu];
+          rtos::thread* old_thread = current_thread_of (cpu);
 
           rtos::scheduler::internal_switch_threads ();
 
-          rtos::thread* new_thread = rtos::scheduler::current_thread_[cpu];
+          rtos::thread* new_thread = current_thread_of (cpu);
           if (new_thread == nullptr) {
             __asm__ volatile("msr daifset, #0xf" ::: "memory");
             uart::uart1 << "\n!!! ERROR: no ready thread and no idle thread on Core " << static_cast<int>(cpu) << " !!!\n";
@@ -449,7 +465,7 @@ extern "C" void port_smp_secondary_start(void)
   memset (&fake_thread_secondary[cpu], 0, sizeof (os_thread_t));
   fake_thread_secondary[cpu].name = "fake_thread_sec";
   os::rtos::thread* pth = reinterpret_cast<os::rtos::thread*> (&fake_thread_secondary[cpu]);
-  os::rtos::scheduler::current_thread_[cpu] = pth;
+  current_thread_of (cpu) = pth;
 
   os::rtos::port::scheduler::reschedule ();
   DBG_BOOT("[sec] reschedule returned\n");

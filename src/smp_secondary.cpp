@@ -18,28 +18,36 @@ extern "C" void port_smp_secondary_start(void);
 #define DBG_BOOT(s) ((void)0)
 #endif
 
-extern "C" void boot_core1()
-{
-    g_core_stage[1] = 3;
-    DBG_BOOT("[boot] core1 in boot_core1\n");
-    port_smp_secondary_start();
-}
-
-extern "C" void boot_core2()
-{
-    g_core_stage[2] = 3;
-    DBG_BOOT("[boot] core2 in boot_core2\n");
-    port_smp_secondary_start();
-}
-
-// A fourth core exists on the BCM2837 but not on every AArch64 board. Compiling
-// this where OS_NCPU < 4 would give it a write one past the end of
-// g_core_stage[OS_NCPU]; the AArch32 port wraps its boot_core3() the same way.
-#if OS_NCPU > 3
-extern "C" void boot_core3()
-{
-    g_core_stage[3] = 3;
-    DBG_BOOT("[boot] core3 in boot_core3\n");
-    port_smp_secondary_start();
-}
+// startup.S has an entry for each of the board's four cores and calls
+// boot_core1..3 unconditionally, so all three always exist. A core below
+// OS_NCPU records its join stage and joins the scheduler; a core beyond it
+// (every secondary in a one-CPU build, OS_NCPU 1) is never released, and
+// parks if it ever is -- it must not write past g_core_stage[OS_NCPU].
+#ifdef DEBUG_BOOT
+static const char* const boot_msg[] = {
+    "", "[boot] core1 in boot_core1\n", "[boot] core2 in boot_core2\n",
+    "[boot] core3 in boot_core3\n" };
 #endif
+
+template <unsigned N>
+static void
+boot_core (void)
+{
+    if constexpr (N < OS_NCPU)
+    {
+        g_core_stage[N] = 3;
+        DBG_BOOT(boot_msg[N]);
+        port_smp_secondary_start();
+    }
+    else
+    {
+        for (;;)
+        {
+            __asm__ volatile("wfe");
+        }
+    }
+}
+
+extern "C" void boot_core1() { boot_core<1>(); }
+extern "C" void boot_core2() { boot_core<2>(); }
+extern "C" void boot_core3() { boot_core<3>(); }
